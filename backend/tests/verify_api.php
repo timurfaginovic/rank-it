@@ -1,33 +1,35 @@
 <?php
 
 if (PHP_SAPI !== 'cli') exit('Run from the command line.');
-require_once __DIR__ . '/../dao/AttemptDao.php';
-$base = $argv[1] ?? 'http://127.0.0.1:8000';
-if (!preg_match('~^http://127\.0\.0\.1:[0-9]+$~', $base)) exit("Use a localhost API URL.\n");
+require_once __DIR__ . '/../services/UserService.php';
+require_once __DIR__ . '/HttpChecks.php';
 
-function requestM3(string $method, string $path, mixed $data = null, int $expected = 200, bool $raw = false): array
+$http = new HttpChecks($argv[1] ?? 'http://127.0.0.1:8000');
+$adminToken = null;
+
+function requestM3(string $method, string $path, mixed $data = null, int $expected = 200, bool $raw = false): mixed
 {
-    global $base;
-    $curl = curl_init($base . $path);
-    curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER => true, CURLOPT_CUSTOMREQUEST => $method, CURLOPT_TIMEOUT => 20]);
-    if ($data !== null) {
-        curl_setopt($curl, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-        curl_setopt($curl, CURLOPT_POSTFIELDS, $raw ? $data : json_encode($data));
-    }
-    $body = curl_exec($curl);
-    $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-    curl_close($curl);
-    if ($status !== $expected) throw new RuntimeException("$method $path returned $status; expected $expected.");
-    $json = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
-    if (!is_array($json) || ($expected >= 400 ? !isset($json['error']) : !isset($json['data']))) throw new RuntimeException('Unexpected JSON structure.');
-    return $json['data'] ?? $json;
+    global $http, $adminToken;
+    return $http->request($method, $path, $expected, $data, $adminToken, $raw);
 }
 
 $users = $challenges = $attempts = [];
 $resources = ['users', 'challenges', 'challenge-items', 'attempts', 'attempt-items'];
 $before = [];
 $exitCode = 0;
+$admin = null;
 try {
+    $accountService = new UserService();
+    $password = bin2hex(random_bytes(16));
+    $admin = $accountService->create([
+        'name' => 'CRUD test admin',
+        'email' => 'crud-admin-' . bin2hex(random_bytes(8)) . '@example.test',
+        'password' => $password,
+        'role' => Roles::ADMIN,
+    ]);
+    $session = $http->request('POST', '/api/auth/login', 200, ['email' => $admin['email'], 'password' => $password]);
+    $adminToken = $session['token'];
+
     foreach ($resources as $resource) {
         $before[$resource] = requestM3('GET', '/api/' . $resource);
         requestM3('GET', '/api/' . $resource . '/4294967295', null, 404);
@@ -64,7 +66,7 @@ try {
     $ranking = array_column($rows, 'id');
     foreach (['Draft', 'Pending'] as $status) {
         requestM3('PATCH', '/api/challenges/' . $challenge['id'], ['status' => $status]);
-        $partial = (new AttemptDao())->create(['user_id' => $user['id'], 'challenge_id' => $challenge['id'], 'score' => 0, 'completed_at' => '2091-01-01 00:00:00']);
+        $partial = requestM3('POST', '/api/attempts', ['user_id' => $user['id'], 'challenge_id' => $challenge['id'], 'draft' => true], 201)['id'];
         $attempts[] = $partial;
         $original = requestM3('GET', '/api/attempts/' . $partial);
         requestM3('PATCH', '/api/attempts/' . $partial, ['ranking' => $ranking], 400);
@@ -85,8 +87,8 @@ try {
     requestM3('DELETE', '/api/attempt-items/' . $answers[0]['id'], null, 400);
     requestM3('DELETE', '/api/attempts/' . $attempt['id']);
     $attempts = [];
-    // A maintenance fixture exercises answer CRUD without weakening completed-attempt protection.
-    $partial = (new AttemptDao())->create(['user_id'=>$user['id'],'challenge_id'=>$challenge['id'],'score'=>0,'completed_at'=>'2091-01-01 00:00:00']);
+    // The admin API creates an incomplete attempt so individual answer CRUD can be exercised.
+    $partial = requestM3('POST', '/api/attempts', ['user_id' => $user['id'], 'challenge_id' => $challenge['id'], 'draft' => true], 201)['id'];
     $attempts[] = $partial;
     foreach (['abc', null, [], true, 0, -1, 1.5, (string) $partial, 4294967296] as $invalidId) {
         requestM3('POST', '/api/attempt-items', ['attempt_id' => $invalidId, 'challenge_item_id' => $ranking[0], 'selected_position' => 1], 400);
@@ -117,5 +119,6 @@ try {
     foreach ($attempts as $id) requestM3('DELETE','/api/attempts/'.$id);
     foreach ($challenges as $id) requestM3('DELETE','/api/challenges/'.$id);
     foreach ($users as $id) requestM3('DELETE','/api/users/'.$id);
+    if ($admin !== null) $accountService->delete((int) $admin['id']);
 }
 exit($exitCode);

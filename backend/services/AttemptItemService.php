@@ -18,7 +18,6 @@ class AttemptItemService extends BaseService
 
     private function editable(int $id): array
     {
-        self::positiveId($id);
         $attempt = $this->attempts->getByIdForUpdate($id);
         if (!$attempt) {
             throw new ServiceException('Parent attempt not found.', 404);
@@ -43,9 +42,7 @@ class AttemptItemService extends BaseService
         if ((int) $item['challenge_id'] !== (int) $attempt['challenge_id']) {
             throw new ServiceException('The item belongs to another challenge.');
         }
-        if (!is_int($record['selected_position']) || $record['selected_position'] < 1 || $record['selected_position'] > 5) {
-            throw new ServiceException('selected_position must be an integer from 1 to 5.');
-        }
+        self::position($record['selected_position'], 'selected_position');
         foreach ($this->dao->getByAttemptId($record['attempt_id']) as $answer) {
             if ($existing && $answer['id'] === $existing['id']) {
                 continue;
@@ -59,19 +56,20 @@ class AttemptItemService extends BaseService
 
     private function refreshScore(int $id): void
     {
-        $attempt = $this->attempts->getById($id);
         $answers = $this->dao->getByAttemptId($id);
-        if (count($answers) === 5 && (new ChallengeDao($this->connection))->getById((int) $attempt['challenge_id'])['status'] !== 'Published') {
-            throw new ServiceException('Only published challenges accept completed attempts.');
-        }
-        $score = count($answers) === 5
-            ? AttemptService::calculateScore($this->items->getByChallengeId((int) $attempt['challenge_id']), array_map('intval', array_column($answers, 'challenge_item_id')))
-            : 0;
-        $data = ['score' => $score];
+        $changes = ['score' => 0];
         if (count($answers) === 5) {
-            $data['completed_at'] = date('Y-m-d H:i:s');
+            $attempt = $this->attempts->getById($id);
+            $challengeId = (int) $attempt['challenge_id'];
+            $challenge = (new ChallengeDao($this->connection))->getById($challengeId);
+            if ($challenge['status'] !== 'Published') {
+                throw new ServiceException('Only published challenges accept completed attempts.');
+            }
+            $ranking = array_map('intval', array_column($answers, 'challenge_item_id'));
+            $changes['score'] = AttemptService::calculateScore($this->items->getByChallengeId($challengeId), $ranking);
+            $changes['completed_at'] = gmdate('Y-m-d H:i:s');
         }
-        $this->attempts->update($id, $data);
+        $this->attempts->update($id, $changes);
     }
 
     public function create(array $data): array

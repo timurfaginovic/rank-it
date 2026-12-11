@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../config/AppConfig.php';
+
 class Database
 {
     public static function getConnection(): PDO
@@ -9,11 +11,7 @@ class Database
             return $connection;
         }
 
-        $path = __DIR__ . '/../config/config.php';
-        if (!is_file($path)) {
-            throw new RuntimeException('Copy config.example.php to config.php and set your database credentials.');
-        }
-        $config = require $path;
+        $config = AppConfig::get();
         $dsn = "mysql:host={$config['host']};port={$config['port']};dbname={$config['database']};charset=utf8mb4";
         try {
             $connection = new PDO($dsn, $config['username'], $config['password'], [
@@ -23,7 +21,7 @@ class Database
                 PDO::ATTR_TIMEOUT => 3,
             ]);
         } catch (PDOException $error) {
-            throw new RuntimeException('Database connection failed. Check config.php and the MySQL server.');
+            throw new RuntimeException('Database connection failed. Check config.php and the MySQL server.', 0, $error);
         }
         return $connection;
     }

@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/BaseService.php';
 require_once __DIR__ . '/../dao/UserDao.php';
+require_once __DIR__ . '/Roles.php';
 
 class UserService extends BaseService
 {
@@ -19,6 +20,24 @@ class UserService extends BaseService
     public function getById(int $id): array
     {
         return $this->withoutPassword(parent::getById($id));
+    }
+
+    public function verifyCredentials(string $email, string $password): array
+    {
+        $user = $this->dao->getByEmail($email);
+        if (!$user || !password_verify($password, $user['password_hash'])) {
+            throw new ServiceException('Invalid email or password.', 401);
+        }
+        return $this->withoutPassword($user);
+    }
+
+    public function getAuthenticatedAccount(int $id): array
+    {
+        $user = $this->dao->getById($id);
+        if (!$user) {
+            throw new ServiceException('Your account is no longer available. Please log in.', 401);
+        }
+        return $this->withoutPassword($user);
     }
 
     private function withoutPassword(array $row): array
@@ -43,7 +62,7 @@ class UserService extends BaseService
                 throw new ServiceException('That email is already in use.');
             }
         }
-        if (array_key_exists('role', $data) && !in_array($data['role'], ['user', 'admin'], true)) {
+        if (array_key_exists('role', $data) && !in_array($data['role'], [Roles::USER, Roles::ADMIN], true)) {
             throw new ServiceException('role must be user or admin.');
         }
         if (array_key_exists('password', $data)) {

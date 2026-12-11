@@ -69,7 +69,9 @@ try {
     $statement = $connection->prepare('SELECT a.id, a.score, COUNT(ai.id) AS item_count, COALESCE(SUM(ai.selected_position = ci.correct_position), 0) * 20 AS calculated FROM attempts a LEFT JOIN attempt_items ai ON ai.attempt_id = a.id LEFT JOIN challenge_items ci ON ci.id = ai.challenge_item_id GROUP BY a.id, a.score');
     $statement->execute();
     foreach ($statement->fetchAll() as $row) {
-        check((int) $row['item_count'] === 5 && (int) $row['score'] === (int) $row['calculated'], 'A stored attempt has inconsistent items or score.');
+        $itemCount = (int) $row['item_count'];
+        $expectedScore = $itemCount === 5 ? (int) $row['calculated'] : 0;
+        check($itemCount <= 5 && (int) $row['score'] === $expectedScore, 'A stored attempt has inconsistent items or score.');
     }
     echo "PASS: five InnoDB/utf8mb4 tables, five foreign keys and valid sample scores\n";
 

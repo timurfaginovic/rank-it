@@ -1,6 +1,6 @@
 {
     "name": "rank-it/backend",
-    "description": "Rank It Milestone 3 API",
+    "description": "Rank It Milestone 4 API",
     "type": "project",
     "require": {
         "php": "^8.2",
@@ -8,7 +8,8 @@
         "ext-pdo_mysql": "*",
         "ext-curl": "*",
         "ext-mbstring": "*",
-        "flightphp/core": "^3.0"
+        "flightphp/core": "^3.19",
+        "firebase/php-jwt": "^7.3"
     },
     "config": {
         "preferred-install": "dist",

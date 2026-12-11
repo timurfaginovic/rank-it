@@ -1,121 +1,65 @@
-# Rank It – Daily Ranking Challenge
+# Rank It
 
-Rank It is a daily ranking puzzle game where players arrange five items in the correct order. Each correct position gives 20 points, with a maximum of 100 points per challenge.
+Rank It is a daily ranking game for IT 2001 Web Programming. Order five items and earn 20 points for every correct position. Home shows today's challenge, the number of completed rankings and the best score. Players can revisit saved results and compare scores on the daily, weekly or all-time leaderboard. Challenge dates and leaderboard periods use UTC. A week begins on Monday.
 
-The game includes daily challenges, leaderboards, player profiles, and an admin panel for managing challenges.
-
-## Technologies
-
-- Frontend: HTML, CSS, JavaScript
-- Backend: PHP, PDO and FlightPHP
-- Database: MySQL
-- Other: OpenAPI/Swagger and World Bank API; JWT planned for M4
-
-## Features
-
-- Daily ranking challenges
-- Drag-and-drop and button-based ordering
-- Score calculation and results
-- Daily, weekly, and all-time leaderboards
-- Player profiles and challenge history
-- Login and registration pages
-- Admin panel
-- Responsive design
-
-The frontend currently uses sample data. Backend integration and authentication will be added in later milestones.
+The frontend uses HTML, CSS and JavaScript with hash navigation. The REST API uses PHP 8.2+, FlightPHP, PDO and MySQL. Logins use JWTs, and Swagger documents the API.
 
 ## Database
 
-The database consists of five tables:
+| Entity | What it stores |
+|---|---|
+| `users` | Accounts with regular-user or admin roles |
+| `challenges` | Dated puzzles and their publication status |
+| `challenge_items` | Items and their correct positions within a challenge |
+| `attempts` | A user's score for a challenge, limited to one attempt per user and challenge |
+| `attempt_items` | A submitted position for each ranked item, linking an attempt to a challenge item |
 
-- Users – player and admin accounts
-- Challenges – daily ranking challenges
-- Challenge Items – items that belong to each challenge
-- Attempts – player attempts and scores
-- Attempt Items – submitted answers
+See the [ERD](docs/ERD.md) for keys and relationships.
 
-A user can submit many attempts. Each challenge has its own items and receives attempts. Each attempt stores the player's selected order in attempt items, which reference the challenge items.
+## Run locally
 
-The database diagram can be found in [docs/ERD.md](docs/ERD.md).
+1. Install PHP 8.2+, Composer and MySQL. Enable the PHP extensions `pdo_mysql`, `curl` and `mbstring`.
+2. For a new or empty `rank_it` database, run this from the project root using a MySQL account that can create the schema. If the database already contains Rank It data, keep it and skip the import.
 
-## Running the Project
+   ```sh
+   mysql -u root -p < backend/database/rank_it.sql
+   ```
 
-1. Open `frontend/` in VS Code so Live Server serves only the frontend directory.
-2. Install the Live Server extension.
-3. Open `frontend/index.html` with Live Server.
+3. Copy [config.example.php](backend/config/config.example.php) to `backend/config/config.php`. Set the local database connection details and a private JWT secret of at least 32 bytes. Generate a secret locally with `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'`. Git ignores the private configuration and logs.
+4. Install the locked dependencies and start the PHP development server from the project root.
 
-The frontend works as a single-page application, so navigation does not reload the entire page.
+   ```sh
+   composer --working-dir=backend install
+   php -S 127.0.0.1:8000 -t backend/public backend/public/router.php
+   ```
 
-## Milestone 2 – Database and DAO
+   With XAMPP, use its PHP executable. Open [Rank It](http://127.0.0.1:8000/) or [Swagger](http://127.0.0.1:8000/docs/). The development router serves the frontend and API on the same port.
 
-Milestone 2 adds the MySQL database and PHP DAO classes for accessing and managing data.
+## Roles and demo setup
 
-### Database Setup
+- **Regular users** can submit a ranking and view their own saved results and history.
+- **Admins** manage all five entities, publish challenges and create World Bank drafts.
 
-The project requires MySQL and PHP with PDO MySQL enabled.
+Register two accounts in the app. Both start as regular users. In a local MySQL client with update access, promote one account. Replace the example email with the one you registered.
 
-First, import the SQL file from the project folder:
-
-```bash
-/usr/local/mysql/bin/mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u root -p < backend/database/rank_it.sql
+```sql
+UPDATE rank_it.users SET role = 'admin' WHERE email = 'your-admin@example.com';
 ```
 
-The SQL file creates the `rank_it` database and includes the tables and sample data. It should be imported into a new or empty database.
+Log in as the admin and publish a challenge with five distinct items for the defense date in UTC. Use the regular account to play and reload the saved result. In Swagger, use `POST /api/auth/login`, then paste the returned token into **Authorize**. Tokens expire after one hour.
 
-Next, copy `backend/config/config.example.php` to `backend/config/config.php` and enter your local MySQL connection details. The actual configuration file is excluded from Git.
+For admin CRUD, use a disposable user and challenge. Edit individual challenge items while the challenge is Draft or Pending and has no attempts. Use **Incomplete attempt** to add, edit or delete individual answers. Once an attempt has five answers, edit the whole ranking to recalculate the score. Remove related attempts before deleting their user or challenge.
 
-To test the database and DAO classes, run:
+In **Admin → Population drafts**, choose a year. Rank It retrieves five countries' population data from the World Bank and uses it to prepare a draft challenge for review and saving. Manual challenge creation stays available if the selected data is unavailable.
 
-```bash
-/Applications/XAMPP/xamppfiles/bin/php backend/database/verify.php
+## Testing
+
+```sh
+php backend/tests/verify_local_m4.php
+php backend/database/verify.php
+php backend/tests/verify_m3.php
+php backend/tests/verify_api.php http://127.0.0.1:8000
+php backend/tests/verify_m4.php http://127.0.0.1:8000
 ```
 
-### DAO Classes
-
-The backend includes a `Database.php` class for connecting to MySQL and a reusable `BaseDao.php` class containing the basic CRUD operations.
-
-Each table also has its own DAO class:
-
-- UserDao.php
-- ChallengeDao.php
-- ChallengeItemDao.php
-- AttemptDao.php
-- AttemptItemDao.php
-
-These classes handle creating, reading, updating, and deleting records using PDO prepared statements.
-
-The database includes sample users, challenges, items, and player attempts. All five DAO classes were tested successfully, including database relationships and constraints.
-
-## Milestone 3 - Backend API
-
-Milestone 3 adds the service layer, FlightPHP routes, OpenAPI documentation, and external API integration.
-
-### Services and Routes
-
-Each of the five database entities has its own service and CRUD endpoints. Services handle validation and game rules, while routes process requests and return JSON responses.
-
-The backend also handles ranking submissions, calculates scores, and checks that challenges and attempts follow the game rules.
-
-### OpenAPI and Swagger
-
-All API endpoints are documented using OpenAPI and can be viewed and tested through Swagger.
-
-Swagger is available locally at `http://127.0.0.1:8000/docs/`.
-
-### External API
-
-The project uses the World Bank API to generate population-based ranking challenges. It retrieves population data for five countries and prepares them in the correct order.
-
-The integration also handles connection errors, timeouts, and missing data.
-
-### Backend Setup
-
-After setting up the database, install the PHP dependencies using Composer and start the local backend server.
-
-The backend uses FlightPHP and requires PHP with PDO MySQL and cURL enabled.
-
-### Testing
-
-The backend was tested for CRUD operations, validation, scoring, database relationships, and external API errors.
-
-All five services and 25 CRUD operations were verified successfully. The existing frontend and database structure remain unchanged.
+Use a test database for the live tests. The Milestone 4 player-flow test needs the current UTC date free of a published challenge. Add `--world-bank` to include the live provider check. Request and success events go to `backend/logs/info.log`. Rejections and failures go to `backend/logs/error.log`.

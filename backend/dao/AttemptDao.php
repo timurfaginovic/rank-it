@@ -35,6 +35,48 @@ class AttemptDao extends BaseDao
         return $statement->fetch() ?: null;
     }
 
+    public function getAllWithAnswerCount(): array
+    {
+        $statement = $this->connection->prepare(
+            'SELECT a.*, (SELECT COUNT(*) FROM attempt_items ai WHERE ai.attempt_id = a.id) AS answer_count
+             FROM attempts a ORDER BY a.id'
+        );
+        $statement->execute();
+        return $statement->fetchAll();
+    }
+
+    public function getCompletedByUser(int $userId): array
+    {
+        $statement = $this->connection->prepare(
+            'SELECT a.id, a.challenge_id, a.score, a.completed_at, c.title, c.challenge_date
+             FROM attempts a JOIN challenges c ON c.id = a.challenge_id
+             WHERE a.user_id = :user_id AND c.challenge_date <= :today
+               AND (SELECT COUNT(*) FROM attempt_items ai WHERE ai.attempt_id = a.id) = 5
+             ORDER BY c.challenge_date DESC, a.id DESC'
+        );
+        $statement->execute(['user_id' => $userId, 'today' => gmdate('Y-m-d')]);
+        return $statement->fetchAll();
+    }
+
+    public function getLeaderboard(?string $firstDate, string $today): array
+    {
+        $sql = 'SELECT u.id, u.name, SUM(a.score) AS points
+                FROM attempts a
+                JOIN users u ON u.id = a.user_id
+                JOIN challenges c ON c.id = a.challenge_id
+                WHERE c.challenge_date <= :today
+                  AND (SELECT COUNT(*) FROM attempt_items ai WHERE ai.attempt_id = a.id) = 5';
+        $params = ['today' => $today];
+        if ($firstDate !== null) {
+            $sql .= ' AND c.challenge_date >= :first_date';
+            $params['first_date'] = $firstDate;
+        }
+        $sql .= ' GROUP BY u.id, u.name ORDER BY points DESC, u.id';
+        $statement = $this->connection->prepare($sql);
+        $statement->execute($params);
+        return $statement->fetchAll();
+    }
+
     public function getByIdForUpdate(int $id): ?array
     {
         $statement = $this->connection->prepare('SELECT * FROM attempts WHERE id = :id FOR UPDATE');

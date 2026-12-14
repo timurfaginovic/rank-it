@@ -6,4 +6,5 @@ return [
     'database' => 'rank_it',
     'username' => 'rankit_app',
     'password' => '',
+    'jwt_secret' => '', // Generate a random local secret. See README.
 ];

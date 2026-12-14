@@ -8,7 +8,10 @@
   <title>Rank It · Daily Ranking Challenge</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
-  <script src="js/mock-data.js" defer></script>
+  <script src="js/constants.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/rest-client.js" defer></script>
+  <script src="js/admin.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -22,10 +25,10 @@
           <a class="mobile-home-link" href="#/home" data-nav="home"><span class="nav-icon" aria-hidden="true">⌂</span>Home</a>
           <a href="#/play" data-nav="play"><span class="nav-icon" aria-hidden="true">↕</span>Play</a>
           <a href="#/leaderboard" data-nav="leaderboard"><span class="nav-icon" aria-hidden="true"><svg><use href="assets/art.svg#trophy"></use></svg></span>Leaderboard</a>
-          <a href="#/profile" data-nav="profile"><span class="nav-icon" aria-hidden="true"><svg><use href="assets/art.svg#avatar"></use></svg></span>Profile</a>
-          <a href="#/admin" data-nav="admin"><span class="nav-icon" aria-hidden="true">▦</span>Admin</a>
+          <a href="#/profile" data-nav="profile" hidden><span class="nav-icon" aria-hidden="true"><svg><use href="assets/art.svg#avatar"></use></svg></span>Profile</a>
+          <a href="#/admin" data-nav="admin" hidden><span class="nav-icon" aria-hidden="true">▦</span>Admin</a>
         </nav>
-        <div class="header-account"><a class="login-link" href="#/login" data-nav="login">Log in</a><a class="button button-small button-purple" href="#/register" data-nav="register">Sign up <span aria-hidden="true">↗</span></a></div>
+        <div class="header-account"><a class="login-link" href="#/login" data-nav="login">Log in</a><a class="button button-small button-purple" href="#/register" data-nav="register">Sign up <span aria-hidden="true">↗</span></a><button type="button" class="button button-small button-outline" data-action="logout" hidden>Log out</button></div>
       </div>
     </div>
   </header>

@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Rank It API",
-    "version": "1.0.0",
-    "description": "Milestone 3 local backend. Authentication and authorization are planned for Milestone 4; these endpoints are currently unprotected. No 401/403 or JWT security is claimed."
+    "version": "2.0.0",
+    "description": "Rank It Milestone 4. Login issues a Bearer token. Public routes are marked explicitly. All entity CRUD and population drafts require the admin role. Protected player routes use the signed-in account."
   },
   "servers": [
     {
@@ -53,8 +53,15 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
-        }
+        },
+        "description": "Admin only. "
       },
       "post": {
         "tags": [
@@ -120,6 +127,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
         },
         "requestBody": {
@@ -137,7 +150,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Admin only. "
       }
     },
     "/api/users/{id}": {
@@ -217,8 +231,15 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
-        }
+        },
+        "description": "Admin only. "
       },
       "patch": {
         "tags": [
@@ -284,6 +305,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
         },
         "requestBody": {
@@ -295,7 +322,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Admin only. "
       },
       "delete": {
         "tags": [
@@ -361,8 +389,15 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
-        }
+        },
+        "description": "Admin only. "
       }
     },
     "/api/challenges": {
@@ -407,8 +442,15 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
-        }
+        },
+        "description": "Admin only. "
       },
       "post": {
         "tags": [
@@ -474,6 +516,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
         },
         "requestBody": {
@@ -498,7 +546,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Admin only. "
       }
     },
     "/api/challenges/{id}": {
@@ -578,8 +627,15 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
-        }
+        },
+        "description": "Admin only. "
       },
       "patch": {
         "tags": [
@@ -645,6 +701,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
         },
         "requestBody": {
@@ -657,7 +719,7 @@
             }
           }
         },
-        "description": "Challenges with attempts cannot be edited. An items array replaces items atomically; texts must be unique ignoring letter case. Publication requires positions 1-5 and a date without another published challenge."
+        "description": "Admin only. Challenges with attempts cannot be edited. An items array replaces items atomically; texts must be unique ignoring letter case. Publication requires positions 1-5 and a date without another published challenge."
       },
       "delete": {
         "tags": [
@@ -723,8 +785,15 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
-        }
+        },
+        "description": "Admin only. "
       }
     },
     "/api/challenge-items": {
@@ -769,8 +838,15 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
-        }
+        },
+        "description": "Admin only. "
       },
       "post": {
         "tags": [
@@ -836,6 +912,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
         },
         "requestBody": {
@@ -853,7 +935,7 @@
             }
           }
         },
-        "description": "Individual writes require an unpublished challenge without attempts. Item text must be unique within that challenge, ignoring letter case."
+        "description": "Admin only. Individual writes require an unpublished challenge without attempts. Item text must be unique within that challenge, ignoring letter case."
       }
     },
     "/api/challenge-items/{id}": {
@@ -933,8 +1015,15 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
-        }
+        },
+        "description": "Admin only. "
       },
       "patch": {
         "tags": [
@@ -1000,6 +1089,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
         },
         "requestBody": {
@@ -1012,7 +1107,7 @@
             }
           }
         },
-        "description": "Requires an unpublished challenge without attempts. The challenge_id cannot change. Item text must be unique within the challenge, ignoring letter case."
+        "description": "Admin only. Requires an unpublished challenge without attempts. The challenge_id cannot change. Item text must be unique within the challenge, ignoring letter case."
       },
       "delete": {
         "tags": [
@@ -1078,8 +1173,15 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
-        }
+        },
+        "description": "Admin only. "
       }
     },
     "/api/attempts": {
@@ -1124,8 +1226,15 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
-        }
+        },
+        "description": "Admin only. "
       },
       "post": {
         "tags": [
@@ -1191,6 +1300,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
         },
         "requestBody": {
@@ -1198,23 +1313,19 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AttemptCreate"
-              },
-              "example": {
-                "user_id": 4,
-                "challenge_id": 4,
-                "ranking": [
-                  16,
-                  17,
-                  18,
-                  19,
-                  20
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/AttemptCreate"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AttemptDraftCreate"
+                  }
                 ]
               }
             }
           }
         },
-        "description": "Requires a published challenge and five distinct valid item IDs. Score and timestamp are server-generated. One attempt per user/challenge."
+        "description": "Admin only. Submit a complete ranking or set draft to true to create an incomplete attempt for individual answer management."
       }
     },
     "/api/attempts/{id}": {
@@ -1294,8 +1405,15 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
-        }
+        },
+        "description": "Admin only. "
       },
       "patch": {
         "tags": [
@@ -1361,6 +1479,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
         },
         "requestBody": {
@@ -1373,7 +1497,7 @@
             }
           }
         },
-        "description": "Administrative whole-ranking correction for a published challenge. Draft/Pending challenges return 400 without changing the attempt or answers. Recalculates the score atomically and replaces answer IDs. User and challenge cannot change. This is not a replay endpoint."
+        "description": "Admin only. Administrative whole-ranking correction for a published challenge. Draft/Pending challenges return 400 without changing the attempt or answers. Recalculates the score atomically and replaces answer IDs. User and challenge cannot change. This is not a replay endpoint."
       },
       "delete": {
         "tags": [
@@ -1439,8 +1563,15 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
-        }
+        },
+        "description": "Admin only. "
       }
     },
     "/api/attempt-items": {
@@ -1485,8 +1616,15 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
-        }
+        },
+        "description": "Admin only. "
       },
       "post": {
         "tags": [
@@ -1552,6 +1690,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
         },
         "requestBody": {
@@ -1569,7 +1713,7 @@
             }
           }
         },
-        "description": "Maintenance CRUD for incomplete attempts only. Individual writes to completed five-answer attempts return 400. The fifth answer computes the score; incomplete records have score zero."
+        "description": "Admin only. Maintenance CRUD for incomplete attempts only. Individual writes to completed five-answer attempts return 400. The fifth answer computes the score; incomplete records have score zero."
       }
     },
     "/api/attempt-items/{id}": {
@@ -1649,8 +1793,15 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
-        }
+        },
+        "description": "Admin only. "
       },
       "patch": {
         "tags": [
@@ -1716,6 +1867,12 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
         },
         "requestBody": {
@@ -1728,7 +1885,7 @@
             }
           }
         },
-        "description": "Maintenance CRUD for incomplete attempts only. Individual writes to completed five-answer attempts return 400. The fifth answer computes the score; incomplete records have score zero."
+        "description": "Admin only. Maintenance CRUD for incomplete attempts only. Individual writes to completed five-answer attempts return 400. The fifth answer computes the score; incomplete records have score zero."
       },
       "delete": {
         "tags": [
@@ -1794,9 +1951,15 @@
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           }
         },
-        "description": "Maintenance CRUD for incomplete attempts only. Individual writes to completed five-answer attempts return 400. The fifth answer computes the score; incomplete records have score zero."
+        "description": "Admin only. Maintenance CRUD for incomplete attempts only. Individual writes to completed five-answer attempts return 400. The fifth answer computes the score; incomplete records have score zero."
       }
     },
     "/api/external/population-draft": {
@@ -1806,7 +1969,7 @@
         ],
         "operationId": "populationDraft",
         "summary": "Prepare an unsaved population-ranking draft",
-        "description": "Fixed countries: BIH, HRV, SRB, MNE, SVN. Same requested year, descending population. Review before saving through challenges; no provider key required.",
+        "description": "Admin only. Fixed countries: BIH, HRV, SRB, MNE, SVN. Same requested year, descending population. Review before saving through challenges; no provider key required.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1888,6 +2051,518 @@
                 },
                 "example": {
                   "error": "A clear error message."
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Register a regular user",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or game rule violation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Register"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Log in and receive a signed JWT",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Session"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or game rule violation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Read the authenticated account",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/User"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/player/today": {
+      "get": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "Read today’s challenge summary or null",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TodayChallenge"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/player/leaderboard/{period}": {
+      "get": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "Read public scores for the requested UTC period",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LeaderboardEntry"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or game rule violation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "parameters": [
+          {
+            "name": "period",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "today",
+                "week",
+                "all"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/player/play": {
+      "get": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "Load shuffled items for today’s game or null",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PlayChallenge"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/player/attempts": {
+      "post": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "Submit a ranking for the authenticated user",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PlayerResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or game rule violation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "Record unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlayerSubmission"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/player/attempts/{id}": {
+      "get": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "Read a completed result owned by the authenticated user",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PlayerResult"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or game rule violation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "description": "Record unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/api/player/profile": {
+      "get": {
+        "tags": [
+          "Player"
+        ],
+        "summary": "Read the authenticated user’s stats and history",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PlayerProfile"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "description": "Unexpected server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -1986,7 +2661,7 @@
             "minLength": 8,
             "maxLength": 72,
             "format": "password",
-            "description": "8\u201372 bytes; null characters are rejected."
+            "description": "8–72 bytes; null characters are rejected."
           }
         },
         "required": [
@@ -2022,7 +2697,7 @@
             "minLength": 8,
             "maxLength": 72,
             "format": "password",
-            "description": "8\u201372 bytes; null characters are rejected."
+            "description": "8–72 bytes; null characters are rejected."
           }
         },
         "minProperties": 1
@@ -2269,6 +2944,12 @@
             "type": "string",
             "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$",
             "description": "UTC MySQL DATETIME. Five answer rows determine completion; incomplete maintenance records are unscored."
+          },
+          "answer_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "Included in the admin list. Fewer than five answers means incomplete."
           }
         },
         "required": [
@@ -2303,7 +2984,7 @@
             "minItems": 5,
             "maxItems": 5,
             "uniqueItems": true,
-            "description": "All five IDs from this challenge, ordered by the player\u2019s selected positions 1\u20135."
+            "description": "All five IDs from this challenge, ordered by the player’s selected positions 1–5."
           }
         },
         "required": [
@@ -2326,7 +3007,7 @@
             "minItems": 5,
             "maxItems": 5,
             "uniqueItems": true,
-            "description": "All five IDs from this challenge, ordered by the player\u2019s selected positions 1\u20135."
+            "description": "All five IDs from this challenge, ordered by the player’s selected positions 1–5."
           }
         },
         "required": [
@@ -2503,7 +3184,426 @@
           "items",
           "source"
         ]
+      },
+      "AttemptDraftCreate": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "challenge_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "draft": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "user_id",
+          "challenge_id",
+          "draft"
+        ],
+        "additionalProperties": false
+      },
+      "Register": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "maxLength": 72
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "password"
+        ]
+      },
+      "Login": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "format": "password"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/User"
+          },
+          "token": {
+            "type": "string",
+            "description": "HS256 JWT, valid for one hour."
+          }
+        },
+        "required": [
+          "user",
+          "token"
+        ]
+      },
+      "TodayChallenge": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4294967295
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "challenge_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Draft",
+              "Pending",
+              "Published"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "challenge_date",
+          "status"
+        ],
+        "nullable": true
+      },
+      "PlayChallenge": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4294967295
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "challenge_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Draft",
+              "Pending",
+              "Published"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "minItems": 5,
+            "maxItems": 5,
+            "items": {
+              "type": "string"
+            },
+            "description": "Five shuffled labels. The response contains no item IDs or correct positions."
+          },
+          "attempt_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "attempt_in_progress": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "challenge_date",
+          "status",
+          "items",
+          "attempt_id",
+          "attempt_in_progress"
+        ],
+        "nullable": true
+      },
+      "PlayerSubmission": {
+        "type": "object",
+        "properties": {
+          "challenge_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ranking": {
+            "type": "array",
+            "minItems": 5,
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "challenge_id",
+          "ranking"
+        ],
+        "additionalProperties": false
+      },
+      "PlayerResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4294967295
+          },
+          "user_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4294967295
+          },
+          "challenge_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4294967295
+          },
+          "score": {
+            "type": "integer",
+            "enum": [
+              0,
+              20,
+              40,
+              60,
+              100
+            ]
+          },
+          "completed_at": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$",
+            "description": "UTC MySQL DATETIME. Five answer rows determine completion; incomplete maintenance records are unscored."
+          },
+          "challenge": {
+            "$ref": "#/components/schemas/Challenge"
+          },
+          "order": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "item_text": {
+                  "type": "string"
+                },
+                "selected_position": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "correct_position": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "item_text",
+                "selected_position",
+                "correct_position"
+              ]
+            }
+          },
+          "correct_order": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "challenge_id",
+          "score",
+          "completed_at",
+          "challenge",
+          "order",
+          "correct_order"
+        ]
+      },
+      "LeaderboardEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "points": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "points",
+          "rank"
+        ]
+      },
+      "PlayerHistoryEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "challenge_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "challenge_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "score": {
+            "type": "integer"
+          },
+          "completed_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "challenge_id",
+          "title",
+          "challenge_date",
+          "score",
+          "completed_at"
+        ]
+      },
+      "PlayerProfile": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/User"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlayerHistoryEntry"
+            }
+          },
+          "total_points": {
+            "type": "integer"
+          },
+          "challenges_completed": {
+            "type": "integer"
+          },
+          "current_streak": {
+            "type": "integer"
+          },
+          "all_time_rank": {
+            "type": "integer",
+            "nullable": true
+          }
+        },
+        "required": [
+          "user",
+          "history",
+          "total_points",
+          "challenges_completed",
+          "current_streak",
+          "all_time_rank"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Missing, invalid or expired JWT, or invalid credentials",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Role or ownership restriction",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       }
     }
-  }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Authentication"
+    },
+    {
+      "name": "Player"
+    }
+  ]
 }

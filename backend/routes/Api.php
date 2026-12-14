@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/../services/ServiceException.php';
+require_once __DIR__ . '/../middleware/ErrorMiddleware.php';
 
 class Api
 {
@@ -39,19 +39,6 @@ class Api
 
     public static function error(Throwable $error): void
     {
-        $status = 500;
-        $message = 'The server could not complete this request.';
-        if ($error instanceof ServiceException) {
-            $status = $error->status;
-            $message = $error->getMessage();
-        } elseif ($error instanceof InvalidArgumentException) {
-            $status = 400;
-            $message = $error->getMessage();
-        } elseif ($error instanceof PDOException && in_array($error->errorInfo[1] ?? 0, [1048, 1062, 1265, 1364, 1366, 1406, 1451, 1452, 3819], true)) {
-            $status = 400;
-            $message = 'The record violates a data constraint or is referenced by another record.';
-        }
-        Flight::response()->clear();
-        Flight::json(['error' => $message], $status);
+        ErrorMiddleware::respond($error);
     }
 }

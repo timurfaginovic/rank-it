@@ -9,9 +9,13 @@ class ChallengeDao extends BaseDao
         parent::__construct('challenges', ['title', 'description', 'challenge_date', 'status'], $connection);
     }
 
-    public function getPublishedByDate(string $date, int $excludeId = 0): ?array
+    public function getPublishedByDate(string $date, int $excludeId = 0, bool $lock = false): ?array
     {
-        $statement = $this->connection->prepare("SELECT * FROM challenges WHERE challenge_date = :date AND status = 'Published' AND id <> :exclude_id FOR UPDATE");
+        $sql = "SELECT * FROM challenges WHERE challenge_date = :date AND status = 'Published' AND id <> :exclude_id";
+        if ($lock) {
+            $sql .= ' FOR UPDATE';
+        }
+        $statement = $this->connection->prepare($sql);
         $statement->execute(['date' => $date, 'exclude_id' => $excludeId]);
         return $statement->fetch() ?: null;
     }

@@ -55,8 +55,8 @@ class ChallengeService extends BaseService
         if ($record['status'] !== 'Published') {
             return;
         }
-        $other = $this->dao->getPublishedByDate($record['challenge_date'], $id);
-        if ($other && (int) $other['id'] !== $id) {
+        $other = $this->dao->getPublishedByDate($record['challenge_date'], $id, true);
+        if ($other) {
             throw new ServiceException('A published challenge already exists for this date.');
         }
         $items = $this->items->getByChallengeId($id);

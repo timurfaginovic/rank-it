@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/ServiceException.php';
+require_once __DIR__ . '/../middleware/Logger.php';
 
 class WorldBankService
 {
@@ -26,12 +27,9 @@ class WorldBankService
         ]);
         $body = curl_exec($curl);
         $status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-        $failed = $body === false;
+        $curlCode = curl_errno($curl);
         curl_close($curl);
-        if ($failed) {
-            throw new ServiceException('Population data is temporarily unavailable. Please try again later.', 503);
-        }
-        return ['status' => $status, 'body' => $body];
+        return ['status' => $status, 'body' => $body, 'curl_code' => $curlCode];
     }
 
     public function createDraft(array $data): array
@@ -41,9 +39,16 @@ class WorldBankService
         }
         $year = $data['year'];
         $url = 'https://api.worldbank.org/v2/country/' . implode(';', self::COUNTRIES) . '/indicator/SP.POP.TOTL?date=' . $year . '&format=json&per_page=100';
+        $sourceStatus = 0;
+        $curlCode = 0;
         try {
             $response = $this->transport ? ($this->transport)($url) : $this->fetch($url);
-            if ($response['status'] !== 200) {
+            $sourceStatus = (int) $response['status'];
+            $curlCode = (int) ($response['curl_code'] ?? 0);
+            if ($response['body'] === false) {
+                throw new ServiceException('Population data is temporarily unavailable. Please try again later.', 503);
+            }
+            if ($sourceStatus !== 200) {
                 throw new ServiceException('The population provider returned an error. Manual challenge creation is still available.', 502);
             }
             $json = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
@@ -64,10 +69,10 @@ class WorldBankService
                 throw new ServiceException('Population values are tied; this draft has no unique order.', 502);
             }
             usort($countries, fn($a, $b) => $b['population'] <=> $a['population']);
-            foreach ($countries as $index => &$country) {
-                $country['correct_position'] = $index + 1;
+            foreach (array_keys($countries) as $index) {
+                $countries[$index]['correct_position'] = $index + 1;
             }
-            unset($country);
+            Logger::info("external_api World Bank year=$year status=success");
             return [
                 'title' => "Countries by population in $year",
                 'description' => "Rank these five countries from most to least populated in $year. Source: World Bank, SP.POP.TOTL.",
@@ -78,7 +83,7 @@ class WorldBankService
             ];
         } catch (Throwable $error) {
             $message = $error instanceof ServiceException ? $error->getMessage() : 'The population provider returned an invalid response.';
-            error_log(gmdate('c') . " World Bank year=$year: $message\n", 3, __DIR__ . '/../logs/error.log');
+            Logger::error("external_api World Bank year=$year status=failure upstream_http=$sourceStatus curl_code=$curlCode reason=$message");
             throw new ServiceException($message, $error instanceof ServiceException ? $error->status : 502);
         }
     }

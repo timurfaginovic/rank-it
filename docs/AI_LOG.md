@@ -95,3 +95,20 @@ It was also used to test the backend, identify errors and suggest corrections. T
 ### Final Review
 
 The services and API endpoints were checked for CRUD operations, validation, scoring and database relationships. Swagger and the World Bank API integration were also tested.
+
+## Milestone 4 – December 2026
+
+### AI use and my role
+
+I used Codex for Milestone 4. I set the scope, asked Codex to follow the CampusEvents examples, and directed it to preserve the existing database, game rules and design. I asked it to test locally with temporary records, and I reviewed everything it created for this milestone.
+
+Codex helped add registration, JWT login, role and ownership checks, middleware, and request and error logs. It connected the player views and all five admin CRUD screens to the API and made World Bank drafts available in the admin interface.
+
+### Issues and corrections
+
+1. **Authentication errors logged the wrong status.** A PHP test showed that a rejected request stopped before returning JSON and left the default status in the log. Codex routed the exception through the central error handler. The repeat test returned JSON with HTTP 401 and logged the correct status.
+2. **Home was missing live statistics.** The acceptance review found that Home loaded the real challenge but showed neither the completed-ranking count nor the best score. Codex connected both values to the daily leaderboard. A browser check confirmed that they updated after a saved submission.
+
+### Verification
+
+I tested the application locally by going through the main user and admin features, including login, gameplay, CRUD operations and the World Bank integration. Codex assisted with additional PHP, MySQL and API tests to check for errors and make sure everything worked correctly.

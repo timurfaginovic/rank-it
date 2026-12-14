@@ -58,6 +58,14 @@ abstract class BaseService
         return $value;
     }
 
+    protected static function position(mixed $value, string $field): int
+    {
+        if (!is_int($value) || $value < 1 || $value > 5) {
+            throw new ServiceException("$field must be an integer from 1 to 5.");
+        }
+        return $value;
+    }
+
     protected function transaction(callable $operation): mixed
     {
         $ownsTransaction = !$this->connection->inTransaction();

@@ -59,25 +59,45 @@ class AttemptService extends BaseService
         }
     }
 
+    public function getAll(): array
+    {
+        return $this->dao->getAllWithAnswerCount();
+    }
+
     public function create(array $data): array
     {
-        $this->fields($data, ['user_id', 'challenge_id', 'ranking'], ['user_id', 'challenge_id', 'ranking']);
-        self::positiveId($data['user_id']);
-        self::positiveId($data['challenge_id']);
-        return $this->transaction(function () use ($data) {
-            $challenge = $this->challenges->getByIdForUpdate($data['challenge_id']);
-            if (!$this->users->getById($data['user_id']) || !$challenge) {
+        $draft = ($data['draft'] ?? null) === true;
+        if ($draft) {
+            $this->fields($data, ['user_id', 'challenge_id', 'draft'], ['user_id', 'challenge_id', 'draft']);
+        } else {
+            $this->fields($data, ['user_id', 'challenge_id', 'ranking'], ['user_id', 'challenge_id', 'ranking']);
+        }
+        $userId = self::positiveId($data['user_id']);
+        $challengeId = self::positiveId($data['challenge_id']);
+
+        return $this->transaction(function () use ($userId, $challengeId, $draft, $data) {
+            $challenge = $this->challenges->getByIdForUpdate($challengeId);
+            if (!$this->users->getById($userId) || !$challenge) {
                 throw new ServiceException('User or challenge not found.', 404);
             }
-            if ($challenge['status'] !== 'Published') {
+            if (!$draft && $challenge['status'] !== 'Published') {
                 throw new ServiceException('Only published challenges accept completed attempts.');
             }
-            if ($this->dao->getByUserAndChallenge($data['user_id'], $data['challenge_id'])) {
+            if ($this->dao->getByUserAndChallenge($userId, $challengeId)) {
                 throw new ServiceException('This user already has an attempt for this challenge.');
             }
-            $score = self::calculateScore($this->items->getByChallengeId($data['challenge_id']), $data['ranking']);
-            $id = $this->dao->create(['user_id' => $data['user_id'], 'challenge_id' => $data['challenge_id'], 'score' => $score, 'completed_at' => date('Y-m-d H:i:s')]);
-            $this->saveAnswers($id, $data['ranking']);
+
+            $score = $draft ? 0 : self::calculateScore($this->items->getByChallengeId($challengeId), $data['ranking']);
+            // The existing schema requires a timestamp. The fifth answer sets the completion time.
+            $id = $this->dao->create([
+                'user_id' => $userId,
+                'challenge_id' => $challengeId,
+                'score' => $score,
+                'completed_at' => gmdate('Y-m-d H:i:s'),
+            ]);
+            if (!$draft) {
+                $this->saveAnswers($id, $data['ranking']);
+            }
             return $this->getById($id);
         });
     }
@@ -86,15 +106,21 @@ class AttemptService extends BaseService
     {
         $this->fields($data, ['ranking'], ['ranking']);
         return $this->transaction(function () use ($id, $data) {
-            $this->getById($id);
             $record = $this->dao->getByIdForUpdate($id);
+            if ($record === null) {
+                throw new ServiceException('Record not found.', 404);
+            }
             $challenge = $this->challenges->getByIdForUpdate((int) $record['challenge_id']);
             if ($challenge['status'] !== 'Published') {
                 throw new ServiceException('Only published challenges accept completed attempts.');
             }
             $score = self::calculateScore($this->items->getByChallengeId((int) $record['challenge_id']), $data['ranking']);
+            $changes = ['score' => $score];
+            if (count($this->answers->getByAttemptId($id)) < 5) {
+                $changes['completed_at'] = gmdate('Y-m-d H:i:s');
+            }
             $this->saveAnswers($id, $data['ranking']);
-            $this->dao->update($id, ['score' => $score]);
+            $this->dao->update($id, $changes);
             return $this->getById($id);
         });
     }

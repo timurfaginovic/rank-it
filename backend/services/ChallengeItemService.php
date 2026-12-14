@@ -39,9 +39,7 @@ class ChallengeItemService extends BaseService
         }
         $this->editable($record['challenge_id']);
         $record['item_text'] = self::text($record['item_text'], 'item_text', 100);
-        if (!is_int($record['correct_position']) || $record['correct_position'] < 1 || $record['correct_position'] > 5) {
-            throw new ServiceException('correct_position must be an integer from 1 to 5.');
-        }
+        self::position($record['correct_position'], 'correct_position');
         foreach ($this->dao->getByChallengeId($record['challenge_id']) as $item) {
             if ($existing && $item['id'] === $existing['id']) {
                 continue;

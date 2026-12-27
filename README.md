@@ -2,7 +2,7 @@
 
 Rank It is a daily ranking game for IT 2001 Web Programming. Order five items and earn 20 points for every correct position. Home shows today's challenge, the number of completed rankings and the best score. Players can revisit saved results and compare scores on the daily, weekly or all-time leaderboard. Challenge dates and leaderboard periods use UTC. A week begins on Monday.
 
-The frontend uses HTML, CSS and JavaScript with hash navigation. The REST API uses PHP 8.2+, FlightPHP, PDO and MySQL. Logins use JWTs, and Swagger documents the API.
+The frontend uses HTML, CSS and JavaScript with hash navigation. Its controllers call auth, player and admin services, which use a shared REST client. The API uses PHP 8.2+, FlightPHP, PDO and MySQL. Logins use JWTs, and Swagger documents the API.
 
 ## Database
 
@@ -51,6 +51,23 @@ Log in as the admin and publish a challenge with five distinct items for the def
 For admin CRUD, use a disposable user and challenge. Edit individual challenge items while the challenge is Draft or Pending and has no attempts. Use **Incomplete attempt** to add, edit or delete individual answers. Once an attempt has five answers, edit the whole ranking to recalculate the score. Remove related attempts before deleting their user or challenge.
 
 In **Admin → Population drafts**, choose a year. Rank It retrieves five countries' population data from the World Bank and uses it to prepare a draft challenge for review and saving. Manual challenge creation stays available if the selected data is unavailable.
+
+## Public deployment
+
+Public deployment is pending hosting access and live verification. The application URL and dedicated regular-user and admin test accounts will be listed here after verification.
+
+Use Apache 2.4 hosting with PHP 8.2+, the extensions listed above, MySQL and outbound HTTPS to `api.worldbank.org`. Host Rank It at the root of its own domain or subdomain so the SPA and `/api` share an origin.
+
+1. Upload the project directories and point the domain's document root to `backend/public/`. Include its `.htaccess`. Enable `mod_rewrite` and allow the directives in that file (`Options`, `Indexes`, `AuthConfig` and `FileInfo`). The server must pass Bearer authorization headers to PHP. Enable HTTPS and redirect HTTP to HTTPS using the hosting panel or virtual host.
+2. Create an empty hosted MySQL database and a database user. If the hosting panel prefixes the database name, use the exact name it assigns. From the project root, import the five tables into that empty database. This imports the schema without the local fixture accounts.
+
+   ```sh
+   sed '1,2d; /^START TRANSACTION;$/,$d' backend/database/rank_it.sql \
+     | mysql -h HOST -P 3306 -u IMPORT_USER -p HOSTED_DATABASE
+   ```
+
+3. Install the locked dependencies with `composer --working-dir=backend install --no-dev --optimize-autoloader`. Copy the example config to `backend/config/config.php` and set the hosted database connection and a new private JWT secret. Grant the PHP runtime the minimum permissions needed to read that file and write to `backend/logs/`. For example, use `0600` for the config and `0750` for the log directory if PHP runs as the file owner. Set PHP `display_errors` to `Off` on the host.
+4. Register two dedicated course test accounts. Promote the demo admin using the role setup above, with the hosted database selected and `UPDATE users` in place of `UPDATE rank_it.users`. Publish a challenge with five distinct items for the demonstration date in UTC. Verify the two roles, a saved attempt, World Bank drafts and Swagger at `/docs/` over HTTPS. Confirm that private config, logs and SQL files are outside the public document root and inaccessible by URL.
 
 ## Testing
 

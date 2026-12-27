@@ -4,7 +4,7 @@ Rank It is an IT 2001 Web Programming project. Players order five items in a dai
 
 ## Stack and folders
 
-- `frontend/` is a responsive HTML, CSS and JavaScript single-page app. Keep the hash navigation and page rendering in `js/app.js`, the admin forms in `js/admin.js`, and API calls in the shared `js/rest-client.js`. `js/auth.js` manages the browser session.
+- `frontend/` is a responsive HTML, CSS and JavaScript single-page app. Keep hash navigation and player rendering in `js/app.js`, admin forms in `js/admin.js`, and browser session state in `js/auth.js`. Controllers use the feature services in `js/services/`. Put backend endpoint paths in those services and use `js/rest-client.js` for shared HTTP transport. `js/app.js` loads static HTML fragments from `views/`.
 - `backend/` uses PHP, FlightPHP, PDO and MySQL. Keep the flow Routes → Services → DAOs → MySQL.
 - `docs/` contains the ERD and AI usage log. The SQL export is in `backend/database/`, and Swagger is in `backend/public/docs/`.
 
@@ -15,7 +15,9 @@ Rank It is an IT 2001 Web Programming project. Players order five items in a dai
 - Login issues a signed JWT that expires after one hour. Use FlightPHP middleware to verify the token and enforce roles. Public registration creates a regular user. Check ownership in the service layer and enforce admin access on the backend.
 - Use UTC for challenge dates. Publish at most one challenge per date with five distinct items. Accept one completed attempt per player per challenge, save it and its answers together, and score it on the server. Keep the correct order private until the player completes the challenge.
 - Use shared middleware for request logging and error handling. Store request and error logs in `backend/logs/`.
-- Use RestClient for all frontend API calls. Send the JWT with authenticated requests, redirect to login on 401 and display an appropriate message on 403. Load application data from the backend instead of using mock data.
+- Keep required fields and input bounds in the forms, with JavaScript for cross-field and ranking checks. Enforce the same rules independently in backend services. Password boundaries are measured in UTF-8 bytes.
+- Use same-origin `/api` requests. Send the JWT with authenticated requests, redirect to login on expired or invalid sessions and display an appropriate message on 403. Load application data from the backend.
+- Use `backend/public/` as the production document root. Keep private configuration, Composer files and logs outside it.
 
 ## Rules for AI coding assistants
 

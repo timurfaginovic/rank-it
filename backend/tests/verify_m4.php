@@ -37,6 +37,23 @@ try {
     $admin = $users->create(['name' => 'Milestone 4 test admin', 'email' => "m4-admin-$suffix@example.test", 'password' => $password, 'role' => Roles::ADMIN]);
     $adminToken = $http->request('POST', '/api/auth/login', 200, ['email' => $admin['email'], 'password' => $password])['token'];
 
+    foreach ([
+        ['email' => 'not-an-email', 'password' => $password],
+        ['email' => $admin['email']],
+        ['email' => $admin['email'], 'password' => ''],
+        ['email' => $admin['email'], 'password' => str_repeat('é', 37)],
+        ['email' => $admin['email'], 'password' => "$password\0"],
+        ['email' => $admin['email'], 'password' => $password, 'role' => Roles::ADMIN],
+    ] as $invalidLogin) {
+        $http->request('POST', '/api/auth/login', 400, $invalidLogin);
+    }
+
+    $newPlayer = ['name' => 'Test player', 'email' => "m4-player-$suffix@example.test", 'password' => $password];
+    foreach ([
+        ['name' => '   '], ['name' => str_repeat('A', 101)], ['email' => 'bad-email'], ['password' => 'short'],
+    ] as $overrides) {
+        $http->request('POST', '/api/auth/register', 400, array_replace($newPlayer, $overrides));
+    }
     $account = $http->request('POST', '/api/auth/register', 201, [
         'name' => 'Milestone 4 test player',
         'email' => "m4-player-$suffix@example.test",
@@ -90,6 +107,8 @@ try {
 
     $submission = ['challenge_id' => $challenge['id'], 'ranking' => $order];
     $http->request('POST', '/api/player/attempts', 400, $submission + ['user_id' => $admin['id']], $token);
+    $http->request('POST', '/api/player/attempts', 400, ['challenge_id' => $challenge['id'], 'ranking' => array_fill(0, 5, $order[0])], $token);
+    $http->request('POST', '/api/player/attempts', 400, ['challenge_id' => $challenge['id'], 'ranking' => array_slice($order, 0, 4)], $token);
     $result = $http->request('POST', '/api/player/attempts', 201, $submission, $token);
     $ids['attempts'][] = $result['id'];
     expectM4($result['score'] === 100 && $result['user_id'] === $account['id'] && $result['correct_order'] === $order, 'Server scoring or ownership is wrong.');

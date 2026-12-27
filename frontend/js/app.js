@@ -84,7 +84,7 @@ async function renderRoute() {
 
   const validDetail = detail === undefined
     || (route === 'admin' && Object.hasOwn(adminSections, detail))
-    || (route === 'results' && /^\d{1,10}$/.test(detail));
+    || (route === 'results' && /^\d{1,10}$/.test(detail) && isRecordId(Number(detail)));
   if (!location.hash.startsWith('#/') || !Object.hasOwn(routes, route) || extra !== undefined || !validDetail) {
     app.removeAttribute('aria-busy');
     showPageError('That page is off the board.');
@@ -139,7 +139,7 @@ async function loadHome(version) {
   const stats = document.querySelector('#home-challenge-stats');
   let today;
   try {
-    today = await RestClient.get('/player/today');
+    today = await PlayerService.today();
   } catch (error) {
     if (version === routeVersion) title.textContent = error.message;
     return;
@@ -150,7 +150,7 @@ async function loadHome(version) {
   if (!today) return;
 
   try {
-    const players = await RestClient.get('/player/leaderboard/today');
+    const players = await PlayerService.leaderboard('today');
     if (version !== routeVersion) return;
     const count = players.length;
     const rankingLabel = count === 1 ? 'ranking' : 'rankings';
@@ -166,7 +166,7 @@ async function loadHome(version) {
 }
 
 async function loadPlay(version) {
-  const today = await RestClient.get(Auth.user ? '/player/play' : '/player/today');
+  const today = await (Auth.user ? PlayerService.play() : PlayerService.today());
   if (version !== routeVersion) return;
   challenge = today;
   gameLocked = true;
@@ -243,6 +243,13 @@ async function submitRanking(button) {
   if (gameLocked || submittingRanking) return;
   const version = routeVersion;
   const status = document.querySelector('#game-status');
+  const challengeId = Number(challenge.id);
+  const choices = ranking.map(index => challenge.items[index]);
+  if (!isRecordId(challengeId) || choices.length !== 5 || new Set(choices).size !== 5
+    || choices.some(item => typeof item !== 'string' || !item.trim())) {
+    status.textContent = 'Rank each of the five challenge items once before submitting.';
+    return;
+  }
   const shuffleButton = document.querySelector('[data-action="shuffle"]');
   submittingRanking = true;
   button.disabled = true;
@@ -251,10 +258,7 @@ async function submitRanking(button) {
   renderRanking();
 
   try {
-    const result = await RestClient.post('/player/attempts', {
-      challenge_id: Number(challenge.id),
-      ranking: ranking.map(index => challenge.items[index])
-    });
+    const result = await PlayerService.submitRanking(challengeId, choices);
     if (version === routeVersion) {
       gameLocked = true;
       location.hash = '#/results/' + Number(result.id);
@@ -274,7 +278,7 @@ async function submitRanking(button) {
 async function loadResults(id, version) {
   let attemptId = id;
   if (!attemptId) {
-    const today = await RestClient.get('/player/play');
+    const today = await PlayerService.play();
     attemptId = today?.attempt_id;
   }
   if (version !== routeVersion) return;
@@ -286,7 +290,7 @@ async function loadResults(id, version) {
     return;
   }
 
-  const result = await RestClient.get('/player/attempts/' + Number(attemptId));
+  const result = await PlayerService.result(Number(attemptId));
   if (version !== routeVersion) return;
   const score = Number(result.score);
   const feedback = score === 100 ? 'Perfect order!' : score >= 60 ? 'Nice work!' : 'A tricky one!';
@@ -322,7 +326,7 @@ async function loadLeaderboard(version) {
     button.tabIndex = active ? 0 : -1;
   });
   try {
-    const players = await RestClient.get('/player/leaderboard/' + period);
+    const players = await PlayerService.leaderboard(period);
     if (version !== routeVersion || request !== leaderboardRequest) return;
     const signedInId = Number(Auth.user?.id);
     const player = players.find(entry => Number(entry.id) === signedInId);
@@ -350,7 +354,7 @@ async function loadLeaderboard(version) {
 }
 
 async function loadProfile(version) {
-  const profile = await RestClient.get('/player/profile');
+  const profile = await PlayerService.profile();
   if (version !== routeVersion) return;
   document.querySelector('#profile-name').textContent = profile.user.name;
   document.querySelector('#profile-email').textContent = profile.user.email;
@@ -370,8 +374,28 @@ async function loadProfile(version) {
   document.querySelector('#history-rows').innerHTML = rows || '<tr><td colspan="4" class="empty-table">Your completed challenges will appear here.</td></tr>';
 }
 
+function isRecordId(value) {
+  return Number.isInteger(value) && value >= 1 && value <= MAX_RECORD_ID;
+}
+
+function requiredText(value, label, maxLength) {
+  const text = value.trim();
+  if (!text) throw new Error(`Enter ${label}.`);
+  if ([...text].length > maxLength) throw new Error(`Use up to ${maxLength} characters for ${label}.`);
+  return text;
+}
+
+function validatePassword(password, creating) {
+  if (password.includes('\0')) throw new Error('Remove the null character from the password.');
+  const bytes = new TextEncoder().encode(password).length;
+  if ((creating && bytes < 8) || bytes > 72) {
+    throw new Error(creating ? 'Use a password between 8 and 72 bytes. Some characters take more than one byte.'
+      : 'Use a password no longer than 72 bytes. Some characters take more than one byte.');
+  }
+}
+
 async function submitForm(form, save) {
-  if (form.dataset.pending) return;
+  if (form.dataset.pending || !form.reportValidity()) return;
   const submitButtons = [...form.querySelectorAll('button[type="submit"], button[data-action="approve-challenge"]')].filter(button => !button.disabled);
   const message = form.querySelector('.form-message');
   form.dataset.pending = 'true';
@@ -394,12 +418,13 @@ function saveAccountForm(form) {
   return submitForm(form, async data => {
     const email = data.get('email').trim();
     const password = data.get('password');
+    validatePassword(password, form.id === 'register-form');
     if (form.id === 'register-form') {
       if (password !== data.get('confirm')) {
         form.elements.confirm.focus();
         throw new Error('The passwords don’t match. Please try again.');
       }
-      await RestClient.post('/auth/register', { name: data.get('name').trim(), email, password });
+      await AuthService.register({ name: requiredText(data.get('name'), 'your name', 100), email, password });
       if (version === routeVersion) {
         showToast('Account created. You can now log in.');
         location.hash = '#/login';
@@ -407,7 +432,7 @@ function saveAccountForm(form) {
       return;
     }
 
-    const session = await RestClient.post('/auth/login', { email, password }, { redirectOnUnauthorized: false });
+    const session = await AuthService.login({ email, password });
     if (version !== routeVersion) return;
     Auth.save(session);
     showToast('You’re logged in.');

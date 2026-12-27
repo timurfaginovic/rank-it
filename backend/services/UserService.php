@@ -46,6 +46,15 @@ class UserService extends BaseService
         return $row;
     }
 
+    public static function validateEmail(mixed $value): string
+    {
+        $email = self::text($value, 'email', 254);
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new ServiceException('Provide a valid email address.');
+        }
+        return $email;
+    }
+
     private function validate(array $data, ?int $id = null): array
     {
         $this->fields($data, ['name', 'email', 'password', 'role'], $id === null ? ['name', 'email', 'password'] : []);
@@ -53,10 +62,7 @@ class UserService extends BaseService
             $data['name'] = self::text($data['name'], 'name', 100);
         }
         if (array_key_exists('email', $data)) {
-            $data['email'] = self::text($data['email'], 'email', 254);
-            if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
-                throw new ServiceException('Provide a valid email address.');
-            }
+            $data['email'] = self::validateEmail($data['email']);
             $existing = $this->dao->getByEmail($data['email']);
             if ($existing && (int) $existing['id'] !== $id) {
                 throw new ServiceException('That email is already in use.');

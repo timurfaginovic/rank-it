@@ -54,20 +54,20 @@ In **Admin → Population drafts**, choose a year. Rank It retrieves five countr
 
 ## Public deployment
 
-Public deployment is pending hosting access and live verification. The application URL and dedicated regular-user and admin test accounts will be listed here after verification.
+Rank It runs on Railway with PHP 8.4, Apache and a private MySQL service. Open [Rank It](https://web-production-dfafc43c.up.railway.app/) or [live Swagger](https://web-production-dfafc43c.up.railway.app/docs/).
 
-Use Apache 2.4 hosting with PHP 8.2+, the extensions listed above, MySQL and outbound HTTPS to `api.worldbank.org`. Host Rank It at the root of its own domain or subdomain so the SPA and `/api` share an origin.
+| Test role | Sign-in email |
+|---|---|
+| Regular user | `rankit-demo-player@example.com` |
+| Admin | `rankit-demo-admin@example.com` |
 
-1. Upload the project directories and point the domain's document root to `backend/public/`. Include its `.htaccess`. Enable `mod_rewrite` and allow the directives in that file (`Options`, `Indexes`, `AuthConfig` and `FileInfo`). The server must pass Bearer authorization headers to PHP. Enable HTTPS and redirect HTTP to HTTPS using the hosting panel or virtual host.
-2. Create an empty hosted MySQL database and a database user. If the hosting panel prefixes the database name, use the exact name it assigns. From the project root, import the five tables into that empty database. This imports the schema without the local fixture accounts.
+The project owner can share the demo passwords through the course's private submission channel. As admin, open **Population drafts** and choose 2023 to verify the World Bank integration.
 
-   ```sh
-   sed '1,2d; /^START TRANSACTION;$/,$d' backend/database/rank_it.sql \
-     | mysql -h HOST -P 3306 -u IMPORT_USER -p HOSTED_DATABASE
-   ```
+### Redeploy on Railway
 
-3. Install the locked dependencies with `composer --working-dir=backend install --no-dev --optimize-autoloader`. Copy the example config to `backend/config/config.php` and set the hosted database connection and a new private JWT secret. Grant the PHP runtime the minimum permissions needed to read that file and write to `backend/logs/`. For example, use `0600` for the config and `0750` for the log directory if PHP runs as the file owner. Set PHP `display_errors` to `Off` on the host.
-4. Register two dedicated course test accounts. Promote the demo admin using the role setup above, with the hosted database selected and `UPDATE users` in place of `UPDATE rank_it.users`. Publish a challenge with five distinct items for the demonstration date in UTC. Verify the two roles, a saved attempt, World Bank drafts and Swagger at `/docs/` over HTTPS. Confirm that private config, logs and SQL files are outside the public document root and inaccessible by URL.
+1. Sign in with `railway login` and link the existing project with `railway link`. For a new project, add a MySQL service and a web service. Keep MySQL on Railway's private network.
+2. Set `PORT=80` on the web service. Set the `RANK_IT_DB_HOST`, `RANK_IT_DB_PORT`, `RANK_IT_DB_NAME`, `RANK_IT_DB_USER` and `RANK_IT_DB_PASSWORD` variables using references to the MySQL service's `RAILWAY_PRIVATE_DOMAIN`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER` and `MYSQLPASSWORD` respectively. Set `RANK_IT_JWT_SECRET` to a private random secret of at least 32 bytes.
+3. Run `railway up --service web` from the project root. The Dockerfile installs the locked Composer dependencies, imports the five tables into a fresh database and starts Apache with `backend/public/` as its document root. On subsequent starts the import preserves existing data. Use `railway domain --service web --port 80` if the service needs its first public domain.
 
 ## Testing
 

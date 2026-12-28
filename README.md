@@ -56,12 +56,14 @@ In **Admin → Population drafts**, choose a year. Rank It retrieves five countr
 
 Rank It runs on Railway with PHP 8.4, Apache and a private MySQL service. Open [Rank It](https://web-production-dfafc43c.up.railway.app/) or [live Swagger](https://web-production-dfafc43c.up.railway.app/docs/).
 
+One daily challenge is published for each UTC date through January 31, 2027.
+
 | Test role | Sign-in email |
 |---|---|
 | Regular user | `rankit-demo-player@example.com` |
 | Admin | `rankit-demo-admin@example.com` |
 
-The project owner can share the demo passwords through the course's private submission channel. As admin, open **Population drafts** and choose 2023 to verify the World Bank integration.
+Open [Log in](https://web-production-dfafc43c.up.railway.app/#/login) and use the password for your test role from the private Milestone 5 submission note. The regular account can play today's challenge. As admin, open **Population drafts** and choose 2023 to verify the World Bank integration.
 
 ### Redeploy on Railway
 

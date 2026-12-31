@@ -11,14 +11,15 @@
     <p>Create your account. Find your perfect order.</p>
     <form id="register-form">
       <label for="register-name">Name</label>
-      <input id="register-name" name="name" placeholder="Your name" autocomplete="name" required maxlength="60">
+      <input id="register-name" name="name" placeholder="Your name" autocomplete="name" required maxlength="100">
       <label for="register-email">Email address</label>
-      <input id="register-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+      <input id="register-email" name="email" type="email" placeholder="you@example.com" autocomplete="email"
+        maxlength="254" pattern=".+@.+\..+" title="Enter an address like you@example.com" required>
       <label for="register-password">Password</label>
-      <input id="register-password" name="password" type="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+      <input id="register-password" name="password" type="password" placeholder="8–72 bytes" autocomplete="new-password" required>
       <label for="register-confirm">Confirm password</label>
       <input id="register-confirm" name="confirm" type="password" placeholder="One more time"
-        autocomplete="new-password" minlength="8" required><button class="button button-purple button-full" type="submit">Create account →</button>
+        autocomplete="new-password" required><button class="button button-purple button-full" type="submit">Create account →</button>
       <p class="form-message" role="status"></p>
     </form>
     <p class="auth-switch">Already a ranker? <a href="#/login">Log in</a></p>

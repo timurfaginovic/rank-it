@@ -21,13 +21,16 @@ class AuthService
 
     public function login(array $data): array
     {
-        if (!is_string($data['email'] ?? null) || !is_string($data['password'] ?? null)) {
-            throw new ServiceException('Enter your email and password.', 400);
+        if (array_diff(array_keys($data), ['email', 'password'])) {
+            throw new ServiceException('Provide only email and password.');
         }
-        $email = trim($data['email']);
+        if (!is_string($data['email'] ?? null) || !is_string($data['password'] ?? null)) {
+            throw new ServiceException('Enter your email and password.');
+        }
+        $email = UserService::validateEmail($data['email']);
         $password = $data['password'];
-        if (strlen($email) > 254 || strlen($password) > 72 || str_contains($password, "\0")) {
-            throw new ServiceException('Invalid email or password.', 401);
+        if ($password === '' || strlen($password) > 72 || str_contains($password, "\0")) {
+            throw new ServiceException('Enter a password up to 72 bytes without null characters.');
         }
 
         $account = $this->users()->verifyCredentials($email, $password);

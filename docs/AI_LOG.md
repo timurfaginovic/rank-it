@@ -112,3 +112,18 @@ Codex helped add registration, JWT login, role and ownership checks, middleware,
 ### Verification
 
 I tested the application locally by going through the main user and admin features, including login, gameplay, CRUD operations and the World Bank integration. Codex assisted with additional PHP, MySQL and API tests to check for errors and make sure everything worked correctly.
+
+## Milestone 5 – December 2026
+
+### AI use and prompts
+
+I used Codex to audit the merged Milestone 4, separate the frontend API services, review form validation, and prepare a same-origin Apache deployment. I asked it to keep the existing interface and PHP/MySQL stack, exercise the player and admin workflows with disposable records, and verify the World Bank integration.
+
+### Issues and corrections
+
+1. **Password confirmation still counted characters.** Codex initially removed the eight-character minimum from the password field, but its review of the form found the same limit on the confirmation field. It removed the confirmation limit and used exact comparison for the two inputs. Chrome then registered and signed in with a four-character, eight-byte password.
+2. **The first Apache smoke check expected the wrong page title.** Both the frontend and API responded, but a temporary test helper looked for the exact title `Rank It`. Codex inspected the returned HTML, corrected the check to account for the complete title, and reran it successfully.
+
+### Verification
+
+Local PHP, MySQL and Chrome tests exercised registration, JWT handling, gameplay, saved results, admin CRUD, Swagger and World Bank drafts. Deployment and hosted database checks are pending hosting access.

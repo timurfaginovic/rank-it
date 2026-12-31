@@ -19,7 +19,7 @@ let challengeFilter = 'All';
 let attemptEditorItems = [];
 
 async function loadAdmin(entity, version) {
-  const rows = entity === 'ai' ? [] : await RestClient.get('/' + entity);
+  const rows = entity === 'ai' ? [] : await AdminService.list(entity);
   if (version !== routeVersion) return;
   adminEntity = entity;
   adminRows = rows;
@@ -47,7 +47,7 @@ function renderAdmin() {
       + '<h2>Draft a population challenge</h2>'
       + '<p>Get population figures for five countries from the World Bank, then review and save the ranking as a draft.</p>'
       + '<label for="population-year">Population year</label>'
-      + `<input type="number" name="year" id="population-year" min="1960" max="${year}" value="${year - 3}" required>`
+      + `<input type="number" name="year" id="population-year" min="1960" max="${year}" step="1" value="${year - 3}" required>`
       + '<button type="submit" class="button button-purple">Get population draft</button>'
       + '<p class="form-message" role="status"></p>'
       + '<a class="table-button" href="#/admin">Create a challenge manually</a></form>'
@@ -138,7 +138,7 @@ function openChallengeEditor(row = {}, items = []) {
   const fields =
     adminInput('title', 'Challenge title', 'text', row.title, 'required maxlength="200"')
     + adminInput('description', 'Instructions', 'text', row.description, 'required maxlength="2000"')
-    + adminInput('challenge_date', 'Challenge date (UTC)', 'date', row.challenge_date ?? new Date().toISOString().slice(0, 10))
+    + adminInput('challenge_date', 'Challenge date (UTC)', 'date', row.challenge_date ?? new Date().toISOString().slice(0, 10), 'required min="1000-01-01" max="9999-12-31"')
     + adminSelect('status', 'Status', textOptions(challengeStatuses), row.status ?? 'Draft');
   const extra = '<div class="section-subheading"><h3>Challenge items</h3><span class="muted">Correct order: 1 → 5</span></div>'
     + '<p class="form-hint">Save an empty Draft, or enter five different items. '
@@ -164,13 +164,13 @@ function recordDialog(entity, id, fields, extra = '') {
 }
 
 async function openAdminEditor(id, version, entity) {
-  const row = id ? await RestClient.get(`/${entity}/${id}`) : {};
+  const row = id ? await AdminService.get(entity, id) : {};
   if (version !== routeVersion) return;
 
   if (entity === 'challenges') {
     let items = [];
     if (id) {
-      const allItems = await RestClient.get('/challenge-items');
+      const allItems = await AdminService.list('challenge-items');
       items = allItems.filter(item => Number(item.challenge_id) === id);
       items.sort((a, b) => Number(a.correct_position) - Number(b.correct_position));
       items = items.map(item => item.item_text);
@@ -185,18 +185,19 @@ async function openAdminEditor(id, version, entity) {
 
   let fields;
   if (entity === 'users') {
-    const passwordRules = id ? 'minlength="8" maxlength="72" autocomplete="new-password"' : 'required minlength="8" maxlength="72" autocomplete="new-password"';
+    const passwordRules = `${id ? '' : 'required '}autocomplete="new-password"`;
     fields = adminInput('name', 'Name', 'text', row.name, 'required maxlength="100"')
-      + adminInput('email', 'Email', 'email', row.email, 'required maxlength="254"')
+      + adminInput('email', 'Email', 'email', row.email, 'required maxlength="254" pattern=".+@.+\\..+" title="Enter an address like you@example.com"')
       + adminSelect('role', 'Role', textOptions(['user', 'admin']), row.role ?? 'user')
       + adminInput('password', id ? 'New password (optional)' : 'Password', 'password', '', passwordRules);
   } else if (entity === 'challenge-items') {
-    fields = adminInput('challenge_id', 'Challenge ID', 'number', row.challenge_id, id ? 'min="1" readonly' : 'min="1" required')
+    fields = adminInput('challenge_id', 'Challenge ID', 'number', row.challenge_id, id ? 'readonly' : `min="1" max="${MAX_RECORD_ID}" step="1" required`)
       + adminInput('item_text', 'Item text', 'text', row.item_text, 'required maxlength="100"')
       + adminInput('correct_position', 'Correct position', 'number', row.correct_position, 'min="1" max="5" required');
   } else {
-    fields = adminInput('attempt_id', 'Attempt ID', 'number', row.attempt_id, id ? 'min="1" readonly' : 'min="1" required')
-      + adminInput('challenge_item_id', 'Challenge item ID', 'number', row.challenge_item_id, 'min="1" required')
+    const idRules = `min="1" max="${MAX_RECORD_ID}" step="1" required`;
+    fields = adminInput('attempt_id', 'Attempt ID', 'number', row.attempt_id, id ? 'readonly' : idRules)
+      + adminInput('challenge_item_id', 'Challenge item ID', 'number', row.challenge_item_id, idRules)
       + adminInput('selected_position', 'Selected position', 'number', row.selected_position, 'min="1" max="5" required');
   }
   recordDialog(entity, id, fields);
@@ -205,10 +206,10 @@ async function openAdminEditor(id, version, entity) {
 async function openAttemptEditor(row, version) {
   const editing = Boolean(row.id);
   const [items, answers, users, challenges] = await Promise.all([
-    RestClient.get('/challenge-items'),
-    editing ? RestClient.get('/attempt-items') : [],
-    editing ? [] : RestClient.get('/users'),
-    editing ? [] : RestClient.get('/challenges')
+    AdminService.list('challenge-items'),
+    editing ? AdminService.list('attempt-items') : [],
+    editing ? [] : AdminService.list('users'),
+    editing ? [] : AdminService.list('challenges')
   ]);
   if (version !== routeVersion) return;
   attemptEditorItems = items;
@@ -252,17 +253,33 @@ function renderAttemptRanking(selectedItems = []) {
 
 function makeAdminPayload(entity, id, data, originalItems) {
   if (entity === 'challenges') {
-    const record = { title: data.get('title').trim(), description: data.get('description').trim(), challenge_date: data.get('challenge_date'), status: data.get('status') };
+    const record = {
+      title: requiredText(data.get('title'), 'a challenge title', 200),
+      description: requiredText(data.get('description'), 'ranking instructions', 2000),
+      challenge_date: data.get('challenge_date'),
+      status: data.get('status')
+    };
     const items = data.getAll('item').map(item => item.trim());
     if (items.some(Boolean) && (!id || JSON.stringify(items) !== originalItems)) {
       if (items.length !== 5 || items.some(item => !item)) throw new Error('Add five item names, or leave all item fields empty.');
-      record.items = items;
+      record.items = items.map(item => requiredText(item, 'each item name', 100));
+      if (new Set(items.map(item => item.toLowerCase())).size !== 5) throw new Error('Use five different item names.');
+    }
+    if (record.status === 'Published' && !record.items) {
+      const savedItems = id ? JSON.parse(originalItems) : [];
+      if (savedItems.length !== 5 || savedItems.some(item => !item.trim())) {
+        throw new Error('Add five different items before publishing.');
+      }
     }
     return record;
   }
   if (entity === 'users') {
-    const record = { name: data.get('name').trim(), email: data.get('email').trim(), role: data.get('role') };
-    if (data.get('password')) record.password = data.get('password');
+    const record = { name: requiredText(data.get('name'), 'a name', 100), email: data.get('email').trim(), role: data.get('role') };
+    const password = data.get('password');
+    if (password) {
+      validatePassword(password, true);
+      record.password = password;
+    }
     return record;
   }
   if (entity === 'attempts') {
@@ -276,13 +293,15 @@ function makeAdminPayload(entity, id, data, originalItems) {
       }
     }
     record.ranking = Array.from({ length: 5 }, (unused, index) => Number(data.get('ranking_' + index)));
-    if (new Set(record.ranking).size !== 5 || record.ranking.includes(0)) {
+    const challengeId = Number(data.get('challenge_id'));
+    const available = attemptEditorItems.filter(item => Number(item.challenge_id) === challengeId).map(item => Number(item.id));
+    if (new Set(record.ranking).size !== 5 || record.ranking.some(itemId => !available.includes(itemId))) {
       throw new Error('Choose each of the five challenge items once.');
     }
     return record;
   }
   if (entity === 'challenge-items') {
-    const record = { item_text: data.get('item_text').trim(), correct_position: Number(data.get('correct_position')) };
+    const record = { item_text: requiredText(data.get('item_text'), 'item text', 100), correct_position: Number(data.get('correct_position')) };
     if (!id) record.challenge_id = Number(data.get('challenge_id'));
     return record;
   }
@@ -297,8 +316,7 @@ function saveAdminRecord(form) {
   const id = Number(form.dataset.id);
   return submitForm(form, async data => {
     const payload = makeAdminPayload(entity, id, data, form.dataset.originalItems);
-    if (id) await RestClient.patch(`/${entity}/${id}`, payload);
-    else await RestClient.post('/' + entity, payload);
+    await AdminService.save(entity, id, payload);
     if (version !== routeVersion) return;
     dialog.close();
     showToast(id ? 'Changes saved.' : 'Record created.');
@@ -314,8 +332,13 @@ function saveAdminRecord(form) {
 function loadPopulationDraft(form) {
   const version = routeVersion;
   return submitForm(form, async data => {
+    const year = Number(data.get('year'));
+    const currentYear = new Date().getUTCFullYear();
+    if (!Number.isInteger(year) || year < 1960 || year > currentYear) {
+      throw new Error(`Enter a whole year from 1960 to ${currentYear}.`);
+    }
     try {
-      const draft = await RestClient.post('/external/population-draft', { year: Number(data.get('year')) });
+      const draft = await AdminService.populationDraft(year);
       if (version === routeVersion) {
         openChallengeEditor(draft, draft.items.map(item => item.item_text));
       }
@@ -336,7 +359,7 @@ async function deleteAdminRecord(button) {
   const message = dialogContent.querySelector('.form-message');
   message.textContent = '';
   try {
-    await RestClient.delete(`/${entity}/${id}`);
+    await AdminService.delete(entity, id);
     if (version !== routeVersion) return;
     dialog.close();
     showToast('Record deleted.');

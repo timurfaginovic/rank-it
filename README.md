@@ -2,7 +2,7 @@
 
 Rank It is a daily ranking game for IT 2001 Web Programming. Order five items and earn 20 points for every correct position. Home shows today's challenge, the number of completed rankings and the best score. Players can revisit saved results and compare scores on the daily, weekly or all-time leaderboard. Challenge dates and leaderboard periods use UTC. A week begins on Monday.
 
-The frontend uses HTML, CSS and JavaScript with hash navigation. The REST API uses PHP 8.2+, FlightPHP, PDO and MySQL. Logins use JWTs, and Swagger documents the API.
+The frontend uses HTML, CSS and JavaScript with hash navigation. Its controllers call auth, player and admin services, which use a shared REST client. The API uses PHP 8.2+, FlightPHP, PDO and MySQL. Logins use JWTs, and Swagger documents the API.
 
 ## Database
 
@@ -51,6 +51,25 @@ Log in as the admin and publish a challenge with five distinct items for the def
 For admin CRUD, use a disposable user and challenge. Edit individual challenge items while the challenge is Draft or Pending and has no attempts. Use **Incomplete attempt** to add, edit or delete individual answers. Once an attempt has five answers, edit the whole ranking to recalculate the score. Remove related attempts before deleting their user or challenge.
 
 In **Admin → Population drafts**, choose a year. Rank It retrieves five countries' population data from the World Bank and uses it to prepare a draft challenge for review and saving. Manual challenge creation stays available if the selected data is unavailable.
+
+## Public deployment
+
+Rank It runs on Railway with PHP 8.4, Apache and a private MySQL service. Open [Rank It](https://web-production-dfafc43c.up.railway.app/) or [live Swagger](https://web-production-dfafc43c.up.railway.app/docs/).
+
+One daily challenge is published for each UTC date through January 31, 2027.
+
+| Test role | Sign-in email |
+|---|---|
+| Regular user | `rankit-demo-player@example.com` |
+| Admin | `rankit-demo-admin@example.com` |
+
+Open [Log in](https://web-production-dfafc43c.up.railway.app/#/login) and use the password for your test role from the private Milestone 5 submission note. The regular account can play today's challenge. As admin, open **Population drafts** and choose 2023 to verify the World Bank integration.
+
+### Redeploy on Railway
+
+1. Sign in with `railway login` and link the existing project with `railway link`. For a new project, add a MySQL service and a web service. Keep MySQL on Railway's private network.
+2. Set `PORT=80` on the web service. Set the `RANK_IT_DB_HOST`, `RANK_IT_DB_PORT`, `RANK_IT_DB_NAME`, `RANK_IT_DB_USER` and `RANK_IT_DB_PASSWORD` variables using references to the MySQL service's `RAILWAY_PRIVATE_DOMAIN`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER` and `MYSQLPASSWORD` respectively. Set `RANK_IT_JWT_SECRET` to a private random secret of at least 32 bytes.
+3. Run `railway up --service web` from the project root. The Dockerfile installs the locked Composer dependencies, imports the five tables into a fresh database and starts Apache with `backend/public/` as its document root. On subsequent starts the import preserves existing data. Use `railway domain --service web --port 80` if the service needs its first public domain.
 
 ## Testing
 

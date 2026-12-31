@@ -18,7 +18,7 @@ const Auth = {
 
   async restore() {
     if (this.getToken()) {
-      this.user = await RestClient.get('/auth/me');
+      this.user = await AuthService.currentUser();
     }
   }
 };

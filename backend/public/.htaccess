@@ -1,0 +1,7 @@
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+CGIPassAuth On
+
+RewriteEngine On
+RewriteRule ^api(?:/|$) index.php [END]
+RewriteRule ^(?:$|index\.html$|(?:assets|css|js|views)/) router.php [END]
